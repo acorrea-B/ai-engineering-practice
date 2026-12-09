@@ -19,6 +19,17 @@ min="${COVERAGE_MIN:-90}"
 venv="${VENV:-/tmp/devtools}"
 export PYTHONDONTWRITEBYTECODE=1
 
+case "$step" in
+  format | lint | coverage | all | try | fix) ;;
+  *) echo "unknown step: $step (format, lint, coverage, all, try, fix)" >&2; exit 2 ;;
+esac
+
+# A missing solved.txt must fail: an empty list would pass the gate silently.
+if [ ! -f solved.txt ]; then
+  echo "solved.txt is missing: it lists the exercises the gate checks" >&2
+  exit 1
+fi
+
 # Install the pinned dev tools once per requirements-dev.txt version.
 if [ ! -x "$venv/bin/python" ] || ! cmp -s requirements-dev.txt "$venv/requirements-dev.txt"; then
   python -m venv "$venv"
@@ -27,7 +38,8 @@ if [ ! -x "$venv/bin/python" ] || ! cmp -s requirements-dev.txt "$venv/requireme
 fi
 py="$venv/bin/python"
 
-solved=$(grep -v -e '^#' -e '^[[:space:]]*$' solved.txt || true)
+# grep exits 1 when every line is a comment or blank: that is an empty list, not an error.
+solved=$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' solved.txt || [ $? -eq 1 ])
 for ex in $solved; do
   if [ ! -f "$ex/solution.py" ] || [ ! -f "$ex/test_solution.py" ]; then
     echo "solved.txt: $ex has no solution.py and test_solution.py" >&2
@@ -67,5 +79,4 @@ case "$step" in
   all) format && lint && coverage ;;
   try) need_exercise "${2:-}" && run_tests "$2" ;;
   fix) need_exercise "${2:-}" && "$py" -m ruff format "$2" && "$py" -m ruff check --fix "$2" ;;
-  *) echo "unknown step: $step (format, lint, coverage, all, try, fix)" >&2; exit 2 ;;
 esac
