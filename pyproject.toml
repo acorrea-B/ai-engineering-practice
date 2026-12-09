@@ -1,0 +1,18 @@
+[project]
+name = "ai-engineering-practice"
+version = "0.1.0"
+description = "Problem-first AI engineering exercises, solved with tests."
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+# Default rules plus bugbear (B) and pyupgrade (UP): they catch the habits a
+# reviewer would flag in a timed coding test (bare except, raise without from).
+extend-select = ["B", "UP"]
+
+[tool.ruff.lint.isort]
+# Each exercise's tests import its own solution.py.
+known-first-party = ["solution"]
