@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel a run on main: each merge commit keeps its own result.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  quality:
+    name: Format, lint, tests and coverage gate (solved exercises)
+    runs-on: ubuntu-latest
+    # The same pinned image and the same script as `make check` and Factory Harness.
+    container: docker.io/library/python:3.12.16-slim-bookworm
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh scripts/check.sh all

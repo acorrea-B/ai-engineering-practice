@@ -1,0 +1,3 @@
+# Exercise folders whose tests pass, one per line.
+# CI checks format, lint, tests and coverage only for the folders listed here,
+# because every exercise starts with failing tests on purpose.
