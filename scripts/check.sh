@@ -12,6 +12,8 @@
 #   all       format, lint and coverage
 #   try EX    run the tests of one exercise (in progress or solved), no gate
 #   fix EX    format and auto-fix one exercise
+#   solve EX  fix one exercise, run the full gate on it and, when it is all
+#             green, list it in solved.txt
 set -eu
 
 step="${1:-all}"
@@ -20,8 +22,8 @@ venv="${VENV:-/tmp/devtools}"
 export PYTHONDONTWRITEBYTECODE=1
 
 case "$step" in
-  format | lint | coverage | all | try | fix) ;;
-  *) echo "unknown step: $step (format, lint, coverage, all, try, fix)" >&2; exit 2 ;;
+  format | lint | coverage | all | try | fix | solve) ;;
+  *) echo "unknown step: $step (format, lint, coverage, all, try, fix, solve)" >&2; exit 2 ;;
 esac
 
 # A missing solved.txt must fail: an empty list would pass the gate silently.
@@ -70,7 +72,27 @@ coverage() {
   done
 }
 
-[ -n "$solved" ] || echo "No solved exercises yet: list a folder in solved.txt when its tests pass."
+# solve: the same gate as coverage, for one exercise, then the solved.txt entry.
+# set -e stops at the first failing step, so a red exercise is never listed.
+solve() {
+  ex="$1"
+  "$py" -m ruff format "$ex"
+  "$py" -m ruff check --fix "$ex"
+  echo "== $ex"
+  run_tests "$ex" --cov=solution --cov-report=term-missing --cov-fail-under="$min"
+  if printf '%s\n' $solved | grep -qx "$ex"; then
+    echo "$ex is already in solved.txt"
+  else
+    echo "$ex" >>solved.txt
+    echo "All green: $ex added to solved.txt. Commit it with your solution."
+  fi
+}
+
+case "$step" in
+  format | lint | coverage | all)
+    [ -n "$solved" ] || echo "No solved exercises yet: run make format EX=<folder> when its tests pass."
+    ;;
+esac
 
 case "$step" in
   format) format ;;
@@ -79,4 +101,5 @@ case "$step" in
   all) format && lint && coverage ;;
   try) need_exercise "${2:-}" && run_tests "$2" ;;
   fix) need_exercise "${2:-}" && "$py" -m ruff format "$2" && "$py" -m ruff check --fix "$2" ;;
+  solve) need_exercise "${2:-}" && solve "$2" ;;
 esac

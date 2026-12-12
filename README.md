@@ -13,7 +13,8 @@ help), badly first, and improve it until the tests pass.
 2. `exNN-<topic>/test_solution.py` has the tests. Read them first: they explain half the problem.
 3. Solve it, run the tests often, and ask for hints, never for the solution.
 4. When it is done, a reviewer probes hidden edge cases and reviews it like a hiring test.
-5. When the tests pass and the code is clean, add the folder to `solved.txt`.
+5. When the tests pass, run `make format EX=<folder>`: it formats the code, runs lint, tests
+   and coverage, and adds the folder to `solved.txt` only when everything is green.
 
 ## Route
 
@@ -39,6 +40,7 @@ runs on the host. Install `podman`, then:
 ```sh
 make try EX=ex02-cosine-top-k   # run one exercise's tests (solved or not)
 make fmt EX=ex02-cosine-top-k   # format and auto-fix one exercise
+make format EX=ex01-parse-llm-json  # fix, full gate, and list in solved.txt when green
 make check                      # format, lint, tests and coverage of solved exercises
 make help                       # all targets
 ```

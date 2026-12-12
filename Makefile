@@ -7,7 +7,7 @@ include containers.mk
 # EX names one exercise folder, e.g. make try EX=ex02-cosine-top-k
 EX ?=
 
-.PHONY: help check fmt-check lint test build try fmt
+.PHONY: help check fmt-check lint test build try fmt format
 
 ## help: list the targets
 help:
@@ -40,3 +40,7 @@ try:
 ## fmt: format and auto-fix one exercise (EX=<folder>)
 fmt:
 	$(RUN) sh scripts/check.sh fix $(EX)
+
+## format: fix one exercise, run the full gate and add it to solved.txt when green (EX=<folder>)
+format:
+	$(RUN) sh scripts/check.sh solve $(EX)
