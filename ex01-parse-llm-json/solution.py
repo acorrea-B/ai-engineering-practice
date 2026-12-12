@@ -29,23 +29,21 @@ class LLMOutputError(ValueError):
 
 
 
-def llm_data(raw: str) -> dict:
-	json_clean = ""
-	init = raw.find("{")
+def llm_data(raw: str, index=0) -> dict:
+	separator = "{"
+	posible_dicts = raw.count(separator)
+	init = 0
 	result = ()
-	while init != 0:
+	for i in range(0, posible_dicts):
+		init = raw.find(separator, init + i)
 		try:
-			result = json.JSONDecoder().raw_decode(raw, init)
-			print(result)
-			break
-		except:
-			print("Output llm error, there are more dicts.")
-			new_init = raw.find("{", init + 1)
-			init = new_init if new_init != init else 0
-	print(result)
+			result += (json.JSONDecoder().raw_decode(raw, init)[0],)
+		except Exception as e:
+			print("Output llm error, there are more dicts.", e)
+
 	if not result:
 		raise LLMOutputError("Output model does not match.")
-	return _validate_allowed_keys(result[0])
+	return _validate_allowed_keys(result)
 
 
 def _validate_categories(data):
@@ -69,9 +67,12 @@ def _validate_needs_human(data):
 	return True if data["confidence"] < 0.7 else needs_human
 
 def _validate_allowed_keys(data):
-	data_keys = set(data.keys())
-	if ALLOWED_KEYS & data_keys == ALLOWED_KEYS:
-		return { key:data[key] for key in ALLOWED_KEYS }
+	print(data)
+	print(type(data))
+	for item in data:
+		data_keys = set(item.keys())
+		if ALLOWED_KEYS & data_keys == ALLOWED_KEYS:
+			return { key:item[key] for key in ALLOWED_KEYS }
 
 	raise LLMOutputError("Bad output model, json missign keys")
 
